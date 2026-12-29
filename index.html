@@ -12,12 +12,14 @@
     button { background: #22c55e; color: #052e16; border: 0; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; margin-top: 8px; }
     .box { max-width: 520px; margin-top: 24px; background: #141821; border: 1px solid #262d3d; border-radius: 12px; padding: 16px; }
     input { width: 100%; box-sizing: border-box; padding: 10px; margin: 6px 0 12px; border-radius: 8px; border: 1px solid #2d3648; background: #0b0d12; color: #fff; }
+    #debug { margin-top: 16px; padding: 12px; border-radius: 10px; background: #1a1216; border: 1px solid #5c2b3b; color: #fecdd3; font-size: 13px; white-space: pre-wrap; direction: ltr; text-align: left; }
     #status { margin-top: 12px; font-size: 14px; color: #93c5fd; white-space: pre-wrap; }
   </style>
 </head>
 <body>
   <h2>منتجات المتجر (مباشرة من Supabase)</h2>
   <div id="products" class="grid">جاري التحميل...</div>
+  <div id="debug">Debug log ready...</div>
 
   <div class="box">
     <h3>إرسال طلب تجريبي (السعودية - SAR)</h3>
@@ -31,10 +33,26 @@
   </div>
 
   <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+    const debugEl = document.getElementById('debug');
+    const logDebug = (msg) => {
+      debugEl.textContent += '\n' + msg;
+    };
+
+    window.addEventListener('error', (e) => logDebug('JS Error: ' + e.message));
+    window.addEventListener('unhandledrejection', (e) => logDebug('Promise Error: ' + (e.reason?.message || e.reason)));
+
+    let createClient;
+    try {
+      ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
+      logDebug('SDK loaded from esm.sh');
+    } catch (e) {
+      logDebug('esm.sh failed, trying jsdelivr...');
+      ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
+      logDebug('SDK loaded from jsdelivr');
+    }
 
     const SUPABASE_URL = 'https://iurpkijsbooqpivgemmf.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_XVQlkFueb_tUcr6Be9DD8w_H5FCLPGT';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1cnBraWpzYm9vcXBpdmdlbW1mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDA5NTksImV4cCI6MjExNDExNjk1OX0.2XSiiwkq98h3DqGMmY8LGGV06ccref-CkpE6foxBSDI';
     const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let selectedProduct = null;
@@ -42,17 +60,28 @@
     const selectedEl = document.getElementById('selected');
     const statusEl = document.getElementById('status');
 
+    function escapeHtml(str = '') {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
     async function loadProducts() {
+      logDebug('Fetching products...');
       const { data, error } = await supabase
         .from('products')
         .select('*')
-        .eq('is_active', true)
-        .order('created_at', { ascending: false });
+        .eq('is_active', true);
 
       if (error) {
         productsEl.textContent = 'خطأ في جلب المنتجات: ' + error.message;
+        logDebug('Products error: ' + JSON.stringify(error));
         return;
       }
+
+      logDebug('Products count: ' + (data?.length ?? 0));
       if (!data?.length) {
         productsEl.textContent = 'لا توجد منتجات نشطة حالياً.';
         return;
@@ -62,11 +91,12 @@
       for (const p of data) {
         const card = document.createElement('div');
         card.className = 'card';
+        const safeUrl = /^https?:\/\//i.test(p.image_url || '') ? p.image_url : '';
         card.innerHTML = `
-          <img src="${p.image_url || ''}" alt="${p.title_ar}" />
-          <h4>${p.title_ar}</h4>
-          <p>${p.description_ar || ''}</p>
-          <strong>${p.selling_price_sar} ر.س</strong>
+          <img src="${escapeHtml(safeUrl)}" alt="${escapeHtml(p.title_ar || '')}" />
+          <h4>${escapeHtml(p.title_ar || 'بدون عنوان')}</h4>
+          <p>${escapeHtml(p.description_ar || '')}</p>
+          <strong>${escapeHtml(p.selling_price_sar ?? '')} ر.س</strong>
           <button type="button">اختيار للطلب</button>
         `;
         card.querySelector('button').onclick = () => {
@@ -78,14 +108,18 @@
     }
 
     document.getElementById('submitOrder').onclick = async () => {
-      if (!selectedProduct) return alert('اختر منتجاً أولاً');
+      if (!selectedProduct) {
+        statusEl.textContent = 'اختر منتجاً أولاً.';
+        return;
+      }
       const customer_name = document.getElementById('name').value.trim();
       const customer_phone = document.getElementById('phone').value.trim();
       const city = document.getElementById('city').value.trim();
       const address_details = document.getElementById('address').value.trim();
 
       if (!customer_name || !customer_phone || !city || !address_details) {
-        return alert('كمّل بيانات الطلب');
+        statusEl.textContent = 'كمّل بيانات الطلب أولاً.';
+        return;
       }
 
       const order_number = 'SA-' + Date.now();
@@ -106,6 +140,7 @@
 
       if (orderErr) {
         statusEl.textContent = 'فشل إنشاء الطلب: ' + orderErr.message;
+        logDebug('Order error: ' + JSON.stringify(orderErr));
         return;
       }
 
