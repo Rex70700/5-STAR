@@ -4,39 +4,45 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>5-STAR — متجر مصر</title>
+  <title>STAR — متجر مصر</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: #f7f7f5;
-      color: #111827;
+      background: #faf9f6;
+      color: #1c2822;
     }
   </style>
 </head>
 <body class="min-h-screen">
-  <header class="sticky top-0 z-20 bg-white border-b border-neutral-200">
+  <!-- شريط الإعلان العلوي (Announcement Bar) -->
+  <div class="bg-[#1b3a2d] text-[#f5f3ee] text-xs font-medium text-center py-2 px-4">
+    توصيل لجميع محافظات مصر • معاينة عند الاستلام
+  </div>
+
+  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-[#e8e4dc]">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <a href="#" class="text-lg font-bold tracking-tight text-neutral-900">5-STAR</a>
-        <span id="dbBadge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-neutral-100 text-neutral-600 border border-neutral-200">
-          جاري التحقق...
-        </span>
+        <a href="#" class="text-xl font-extrabold tracking-tight text-[#1b3a2d]">STAR</a>
+        <a href="vendor.html" class="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#1b3a2d]/20 text-[#1b3a2d] hover:bg-[#f4f7f5] transition">بوابة التجار</a>
       </div>
-      <button id="openCartBtn" type="button" class="px-4 py-2 rounded-full bg-neutral-900 text-white text-sm font-semibold hover:bg-neutral-800 transition">
+      <button id="openCartBtn" type="button" class="px-4 py-2 rounded-full bg-[#1b3a2d] text-white text-sm font-semibold hover:bg-[#142c22] transition shadow-sm">
         السلة (<span id="cartCount">0</span>)
       </button>
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 py-8 space-y-10">
-    <section class="bg-white border border-neutral-200 rounded-2xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div class="space-y-1">
-        <p class="text-xs font-semibold text-neutral-500">مصر • ج.م (EGP) • شحن مجاني فوق 1500 ج.م</p>
-        <h1 class="text-2xl sm:text-3xl font-bold text-neutral-900">منتجات مختارة</h1>
-        <p class="text-sm text-neutral-600">التوصيل لجميع محافظات مصر — الدفع عند الاستلام أو فودافون كاش / إنستاباي.</p>
+  <main class="max-w-5xl mx-auto px-4 py-8 space-y-10 pb-24">
+    <section class="bg-white border border-[#e8e4dc] rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+      <div class="space-y-1.5">
+        <p class="text-xs font-semibold text-[#2d6a4f]">مصر • ج.م (EGP) • توصيل سريع لجميع المحافظات</p>
+        <h1 class="text-2xl sm:text-3xl font-bold text-[#1c2822]">منتجات مختارة بعناية</h1>
+        <p class="text-sm text-[#5c6761]">جودة مضمونة، معاينة قبل الاستلام، ودفع كاش أو فودافون كاش / إنستاباي.</p>
       </div>
-      <input id="searchInput" type="search" placeholder="ابحث عن منتج..." class="w-full sm:w-64 px-4 py-2.5 rounded-xl border border-neutral-300 bg-neutral-50 text-sm focus:outline-none focus:border-neutral-900" />
+      <input id="searchInput" type="search" placeholder="ابحث عن منتج..." class="w-full sm:w-64 px-4 py-2.5 rounded-xl border border-[#d9d4c9] bg-[#faf9f6] text-sm focus:outline-none focus:border-[#1b3a2d]" />
+      <select id="vendorFilter" class="w-full sm:w-48 px-3.5 py-2.5 rounded-xl border border-[#d9d4c9] bg-[#faf9f6] text-sm focus:outline-none focus:border-[#1b3a2d]">
+        <option value="">كل التجار</option>
+      </select>
     </section>
 
     <div id="rlsBox" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2 text-sm">
@@ -61,19 +67,41 @@ GRANT INSERT ON public.order_items TO anon;</pre>
       </div>
       <div class="text-xs text-neutral-500 flex flex-wrap gap-x-4 gap-y-1">
         <span id="orderSummary">السلة فارغة</span>
-        <span id="shippingNote">الشحن: 65 ج.م</span>
+        <span id="shippingNote">الشحن: 70 ج.م (خارج القاهرة 100 ج.م)</span>
       </div>
 
       <form id="orderForm" class="space-y-3">
         <input id="name" required placeholder="الاسم الكامل" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-neutral-900" />
         <input id="phone" required placeholder="رقم الموبايل (01XXXXXXXXX)" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-neutral-900" />
-        <input id="city" required placeholder="المحافظة / المدينة (مثال: الجيزة - الدقي)" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-neutral-900" />
+        <input id="city" required placeholder="المحافظة / المدينة (مثال: القاهرة أو الجيزة أو الإسكندرية)" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-neutral-900" />
         <input id="address" required placeholder="العنوان بالتفصيل (الشارع، العمارة، الشقة)" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-neutral-900" />
-        <select id="paymentMethod" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 bg-white text-sm focus:outline-none focus:border-neutral-900">
-          <option value="cod">الدفع عند الاستلام</option>
-          <option value="instapay">تحويل إنستاباي / فودافون كاش (تأكيد عند الاتصال)</option>
-        </select>
-        <button type="submit" class="w-full py-3 rounded-xl bg-neutral-900 text-white text-sm font-semibold hover:bg-neutral-800 transition">
+        <div class="space-y-2 pt-1">
+          <label class="block text-xs font-bold text-[#1b3a2d]">اختر طريقة الدفع</label>
+          <div class="grid grid-cols-2 gap-2" id="paymentGrid">
+            <label class="pay-option cursor-pointer border-2 border-[#1b3a2d] bg-[#f4f7f5] rounded-xl p-2.5 flex items-center gap-2 text-xs font-semibold text-[#1b3a2d]">
+              <input type="radio" name="paymentMethod" value="cod" checked class="accent-[#1b3a2d]" />
+              <span>الدفع عند الاستلام</span>
+            </label>
+            <label class="pay-option cursor-pointer border border-neutral-300 bg-white rounded-xl p-2.5 flex items-center gap-2 text-xs font-semibold text-neutral-700">
+              <input type="radio" name="paymentMethod" value="vodafone_cash" class="accent-[#1b3a2d]" />
+              <span>فودافون كاش</span>
+            </label>
+            <label class="pay-option cursor-pointer border border-neutral-300 bg-white rounded-xl p-2.5 flex items-center gap-2 text-xs font-semibold text-neutral-700">
+              <input type="radio" name="paymentMethod" value="instapay" class="accent-[#1b3a2d]" />
+              <span>إنستاباي (InstaPay)</span>
+            </label>
+            <label class="pay-option cursor-pointer border border-neutral-300 bg-white rounded-xl p-2.5 flex items-center gap-2 text-xs font-semibold text-neutral-700">
+              <input type="radio" name="paymentMethod" value="card" class="accent-[#1b3a2d]" />
+              <span>بطاقة بنكية / ميزة</span>
+            </label>
+          </div>
+          <!-- تفاصيل التحويل تظهر تلقائياً حسب الطريقة المختارة -->
+          <div id="paymentInfoBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-2">
+            <p id="paymentInfoText" class="leading-relaxed"></p>
+            <input id="paymentRef" type="text" placeholder="رقم المحفظة المحوّل منها / آخر 4 أرقام للتحويل" class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:border-[#1b3a2d]" />
+          </div>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#1b3a2d] text-white text-sm font-semibold hover:bg-[#142c22] transition">
           تأكيد الطلب
         </button>
       </form>
@@ -82,28 +110,64 @@ GRANT INSERT ON public.order_items TO anon;</pre>
   </main>
 
   <div id="cartOverlay" class="hidden fixed inset-0 z-40 bg-black/40 flex justify-end">
-    <div class="bg-white w-full max-w-sm h-full p-5 flex flex-col justify-between">
+    <div class="bg-white w-full max-w-sm h-full p-5 flex flex-col justify-between shadow-2xl">
       <div class="space-y-4 overflow-y-auto">
-        <div class="flex items-center justify-between border-b pb-3">
-          <h3 class="font-bold text-neutral-900">السلة</h3>
-          <button id="closeCartBtn" type="button" class="text-sm text-neutral-500 hover:text-neutral-900">إغلاق</button>
+        <div class="flex items-center justify-between border-b border-[#e8e4dc] pb-3">
+          <h3 class="font-bold text-[#1b3a2d] text-lg">سلة التسوق</h3>
+          <button id="closeCartBtn" type="button" class="text-sm text-neutral-500 hover:text-neutral-900">إغلاق ✕</button>
+        </div>
+        <!-- شريط تقدم الشحن المجاني -->
+        <div class="bg-[#f4f7f5] border border-[#dce6df] rounded-xl p-3 space-y-2">
+          <p id="freeShipMsg" class="text-xs font-semibold text-[#1b3a2d] text-center">الشحن: 70 ج.م للقاهرة • 100 ج.م خارج القاهرة</p>
         </div>
         <div id="cartItems" class="space-y-2 text-sm text-neutral-600">السلة فارغة</div>
       </div>
-      <div class="border-t pt-4 space-y-2">
+      <div class="border-t border-[#e8e4dc] pt-4 space-y-2">
         <div class="flex justify-between text-xs text-neutral-500">
           <span>الشحن التقديري</span>
           <span id="cartShipping">0 ج.م</span>
         </div>
-        <div class="flex justify-between font-bold text-sm">
+        <div class="flex justify-between font-bold text-base text-[#1b3a2d]">
           <span>الإجمالي</span>
           <span id="cartSubtotal">0 ج.م</span>
         </div>
-        <a id="goCheckoutLink" href="#checkout" class="block text-center w-full py-2.5 rounded-xl bg-neutral-900 text-white text-sm font-semibold mt-2">
-          متابعة الطلب
+        <a id="goCheckoutLink" href="#checkout" class="block text-center w-full py-3 rounded-xl bg-[#1b3a2d] text-white text-sm font-semibold hover:bg-[#142c22] transition mt-2">
+          إتمام الطلب الآن
         </a>
       </div>
     </div>
+  </div>
+
+  <!-- زر ونافذة المساعد الذكي (AI Auto-Reply) -->
+  <div class="fixed bottom-5 left-5 z-30 flex flex-col items-start gap-2">
+    <!-- فقاعة سحابية فوق زر المساعد -->
+    <button id="aiBubbleBtn" type="button" class="relative bg-white text-[#1b3a2d] border border-[#dce6df] text-xs font-bold px-3.5 py-2 rounded-2xl shadow-md hover:bg-[#f4f7f5] transition">
+      اسأل على طلبك
+      <span class="block w-2.5 h-2.5 bg-white border-r border-b border-[#dce6df] rotate-45 absolute -bottom-1.5 left-6"></span>
+    </button>
+    <button id="aiToggleBtn" type="button" class="flex items-center gap-2 px-4 py-3 rounded-full bg-neutral-900 text-white text-sm font-semibold shadow-lg hover:bg-neutral-800 transition">
+      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+      أي مساعدة
+    </button>
+  </div>
+
+  <div id="aiPanel" class="hidden fixed bottom-28 left-5 z-40 w-[calc(100vw-2.5rem)] max-w-sm bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col" style="height: 430px;">
+    <div id="aiMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-neutral-50 text-sm">
+      <div class="bg-white border border-neutral-200 rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-neutral-800">
+        أهلاً بك في متجر <strong>STAR</strong> 👋<br />
+        اسألني عن <strong>الأسعار</strong>، <strong>المنتجات</strong>، <strong>الشحن</strong>، أو <strong>طرق الدفع</strong> وسأرد عليك فوراً.
+      </div>
+    </div>
+    <div class="px-3 py-2 bg-white border-t border-neutral-100 flex gap-1.5 overflow-x-auto">
+      <button type="button" class="aiQuick whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700">الأسعار؟</button>
+      <button type="button" class="aiQuick whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700">الشحن بكام؟</button>
+      <button type="button" class="aiQuick whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700">طرق الدفع؟</button>
+      <button type="button" class="aiQuick whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700">إزاي أطلب؟</button>
+    </div>
+    <form id="aiForm" class="p-2.5 bg-white border-t border-neutral-200 flex gap-2">
+      <input id="aiInput" type="text" placeholder="اكتب سؤالك هنا..." class="flex-1 px-3 py-2 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-neutral-900" />
+      <button type="submit" class="px-4 py-2 rounded-xl bg-neutral-900 text-white text-xs font-semibold hover:bg-neutral-800">إرسال</button>
+    </form>
   </div>
 
   <script type="module">
@@ -120,19 +184,19 @@ GRANT INSERT ON public.order_items TO anon;</pre>
 
     const CART_KEY = 'five_star_cart_eg_v1';
     const CURRENCY = 'ج.م';
-    const FREE_SHIPPING_THRESHOLD = 1500;
-    const FLAT_SHIPPING = 65;
+    const CAIRO_SHIPPING = 70;
+    const OTHER_CITIES_SHIPPING = 100;
 
     const productsEl = document.getElementById('products');
     const searchEl = document.getElementById('searchInput');
+    const vendorFilterEl = document.getElementById('vendorFilter');
     const rlsBoxEl = document.getElementById('rlsBox');
     const statusEl = document.getElementById('status');
-    const dbBadgeEl = document.getElementById('dbBadge');
 
     const esc = (s = '') => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
 
-    function renderProductArtwork(container, title = '5-STAR', theme = 'headset') {
-      const safeTitle = esc(String(title || '5-STAR').slice(0, 24));
+    function renderProductArtwork(container, title = 'STAR', theme = 'headset') {
+      const safeTitle = esc(String(title || 'STAR').slice(0, 24));
       const palettes = {
         headset: { bg: 'from-slate-950 via-slate-900 to-sky-950', accent: '#38bdf8', badge: 'AUDIO' },
         perfume: { bg: 'from-stone-950 via-amber-950 to-stone-900', accent: '#fbbf24', badge: 'OUD' },
@@ -173,6 +237,9 @@ GRANT INSERT ON public.order_items TO anon;</pre>
         title_ar: 'سماعة لاسلكية برو',
         description_ar: 'عزل ضوضاء وصوت نقي مع بطارية تدوم طويلاً.',
         selling_price_sar: 950,
+        vendor_name: 'Cairo Audio',
+        commission_rate: 15,
+        image_url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80',
         _theme: 'headset',
         _demo: true
       },
@@ -181,6 +248,9 @@ GRANT INSERT ON public.order_items TO anon;</pre>
         title_ar: 'عطر عود ملكي 100 مل',
         description_ar: 'ثبات عالي مناسب للمناسبات والاستخدام اليومي.',
         selling_price_sar: 1200,
+        vendor_name: 'Nile Scents',
+        commission_rate: 20,
+        image_url: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=80',
         _theme: 'perfume',
         _demo: true
       },
@@ -189,6 +259,9 @@ GRANT INSERT ON public.order_items TO anon;</pre>
         title_ar: 'ساعة ذكية كلاسيك',
         description_ar: 'شاشة واضحة ومقاومة للماء للاستخدام اليومي.',
         selling_price_sar: 850,
+        vendor_name: 'Giza Tech',
+        commission_rate: 12,
+        image_url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80',
         _theme: 'watch',
         _demo: true
       }
@@ -206,20 +279,30 @@ GRANT INSERT ON public.order_items TO anon;</pre>
       try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {}
     };
 
-    const calcShipping = (subtotal) => (subtotal <= 0 ? 0 : subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : FLAT_SHIPPING);
+    const getCityInput = () => (document.getElementById('city')?.value || '').trim().toLowerCase();
+    const isCairoZone = (cityText = '') => /قاهرة|cairo|جيزة|جيزه|giza/.test(cityText.toLowerCase());
+    const getBaseShipping = (cityText = getCityInput()) => (isCairoZone(cityText) ? CAIRO_SHIPPING : OTHER_CITIES_SHIPPING);
+    const calcShipping = (subtotal, cityText = getCityInput()) => (subtotal <= 0 ? 0 : getBaseShipping(cityText));
 
     function renderCart() {
       saveCart();
       const count = cart.reduce((n, i) => n + i.qty, 0);
       const subtotal = cart.reduce((sum, i) => sum + Number(i.product.selling_price_sar || 0) * i.qty, 0);
-      const shipping = calcShipping(subtotal);
+      const cityText = getCityInput();
+      const shipping = calcShipping(subtotal, cityText);
       const total = subtotal + shipping;
 
       document.getElementById('cartCount').textContent = String(count);
-      document.getElementById('cartShipping').textContent = shipping === 0 && subtotal > 0 ? 'مجاني' : `${shipping.toFixed(0)} ${CURRENCY}`;
+      document.getElementById('cartShipping').textContent = `${shipping.toFixed(0)} ${CURRENCY}`;
       document.getElementById('cartSubtotal').textContent = `${total.toFixed(0)} ${CURRENCY}`;
       document.getElementById('orderTotal').textContent = `${total.toFixed(0)} ${CURRENCY}`;
-      document.getElementById('shippingNote').textContent = subtotal === 0 ? `الشحن: ${FLAT_SHIPPING} ${CURRENCY}` : (shipping === 0 ? 'شحن مجاني' : `الشحن: ${shipping.toFixed(0)} ${CURRENCY}`);
+      document.getElementById('shippingNote').textContent = subtotal === 0
+        ? `الشحن: ${CAIRO_SHIPPING} ${CURRENCY} (خارج القاهرة ${OTHER_CITIES_SHIPPING} ${CURRENCY})`
+        : `الشحن: ${shipping.toFixed(0)} ${CURRENCY} (${isCairoZone(cityText) ? 'القاهرة' : 'خارج القاهرة'})`;
+
+      document.getElementById('freeShipMsg').textContent = subtotal === 0
+        ? `الشحن: ${CAIRO_SHIPPING} ${CURRENCY} للقاهرة • ${OTHER_CITIES_SHIPPING} ${CURRENCY} خارج القاهرة`
+        : `الشحن الحالي: ${shipping.toFixed(0)} ${CURRENCY} (${isCairoZone(cityText) ? 'القاهرة/الجيزة' : 'خارج القاهرة'})`;
 
       const cartItemsEl = document.getElementById('cartItems');
       if (!cart.length) {
@@ -252,7 +335,12 @@ GRANT INSERT ON public.order_items TO anon;</pre>
 
     function renderProducts() {
       const q = searchEl.value.trim().toLowerCase();
-      const list = allProducts.filter((p) => !q || `${p.title_ar || ''} ${p.description_ar || ''}`.toLowerCase().includes(q));
+      const selectedVendor = vendorFilterEl ? vendorFilterEl.value : '';
+      const list = allProducts.filter((p) => {
+        const vendorMatch = !selectedVendor || (p.vendor_name || '') === selectedVendor;
+        const textMatch = !q || `${p.title_ar || ''} ${p.description_ar || ''} ${p.vendor_name || ''}`.toLowerCase().includes(q);
+        return vendorMatch && textMatch;
+      });
       productsEl.innerHTML = '';
 
       if (!list.length) {
@@ -275,6 +363,8 @@ GRANT INSERT ON public.order_items TO anon;</pre>
           <div class="p-4 flex-1 flex flex-col justify-between gap-3">
             <div>
               <h3 class="font-bold text-neutral-900">${esc(p.title_ar || 'منتج')}</h3>
+              ${p.vendor_name ? `<div class="text-[11px] font-semibold text-[#2d6a4f] mt-0.5">التاجر: ${esc(p.vendor_name)}</div>` : ''}
+              ${p.commission_rate ? `<div class="text-[10px] text-neutral-400 mt-0.5">عمولة المنصة: ${esc(p.commission_rate)}%</div>` : ''}
               <p class="text-xs text-neutral-500 mt-1 line-clamp-2">${esc(p.description_ar || '')}</p>
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-neutral-100">
@@ -284,10 +374,10 @@ GRANT INSERT ON public.order_items TO anon;</pre>
           </div>
         `;
         const artBox = card.querySelector('.art-box');
-        renderProductArtwork(artBox, p.title_ar || '5-STAR', theme);
+        renderProductArtwork(artBox, p.title_ar || 'STAR', theme);
 
         const imgEl = card.querySelector('img');
-        if (/^https?:\/\//i.test(rawUrl) && !p._demo) {
+        if (/^https?:\/\//i.test(rawUrl)) {
           imgEl.onload = () => {
             artBox.classList.add('hidden');
             imgEl.classList.remove('hidden');
@@ -313,17 +403,29 @@ GRANT INSERT ON public.order_items TO anon;</pre>
     async function loadProducts() {
       const { data, error } = await supabase.from('products').select('*').eq('is_active', true);
       if (error) {
-        dbBadgeEl.textContent = 'معاينة (RLS)';
-        dbBadgeEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200';
         if (error.code === '42501') rlsBoxEl.classList.remove('hidden');
+        statusEl.textContent = 'تنبيه: يتم عرض منتجات معاينة لأن قاعدة البيانات لم ترجع منتجات (' + error.message + ').';
         allProducts = DEMO_PRODUCTS;
+        populateVendorFilter();
         renderProducts();
         return;
       }
-      dbBadgeEl.textContent = 'Supabase متصل';
-      dbBadgeEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
-      allProducts = (data && data.length) ? data : DEMO_PRODUCTS;
+      if (!data || !data.length) {
+        statusEl.textContent = 'لا توجد منتجات مفعلة في Supabase حالياً — تم عرض منتجات معاينة مؤقتة.';
+        allProducts = DEMO_PRODUCTS;
+      } else {
+        allProducts = data;
+      }
+      populateVendorFilter();
       renderProducts();
+    }
+
+    function populateVendorFilter() {
+      if (!vendorFilterEl) return;
+      const current = vendorFilterEl.value;
+      const vendors = [...new Set(allProducts.map((p) => (p.vendor_name || '').trim()).filter(Boolean))];
+      vendorFilterEl.innerHTML = '<option value="">كل التجار</option>' + vendors.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      if (vendors.includes(current)) vendorFilterEl.value = current;
     }
 
     document.getElementById('copySqlBtn').onclick = () => {
@@ -342,6 +444,113 @@ GRANT INSERT ON public.order_items TO anon;</pre>
     document.getElementById('goCheckoutLink').onclick = () => overlay.classList.add('hidden');
     overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.add('hidden'); };
     searchEl.oninput = renderProducts;
+    if (vendorFilterEl) vendorFilterEl.onchange = renderProducts;
+
+    // =========================================================
+    // AI Auto-Reply Assistant (مدمج وآمن بدون مفاتيح API)
+    // =========================================================
+    const aiPanel = document.getElementById('aiPanel');
+    const aiMessages = document.getElementById('aiMessages');
+    const aiInput = document.getElementById('aiInput');
+
+    document.getElementById('aiToggleBtn').onclick = () => aiPanel.classList.toggle('hidden');
+    document.getElementById('aiBubbleBtn').onclick = () => {
+      aiPanel.classList.remove('hidden');
+      sendAiQuestion('اسأل على طلبك');
+      aiInput.focus();
+    };
+
+    function appendAiMessage(text, fromUser = false) {
+      const bubble = document.createElement('div');
+      bubble.className = fromUser
+        ? 'bg-neutral-900 text-white rounded-2xl rounded-tl-sm px-3.5 py-2 mr-auto max-w-[85%] whitespace-pre-line'
+        : 'bg-white border border-neutral-200 text-neutral-800 rounded-2xl rounded-tr-sm px-3.5 py-2 ml-auto max-w-[90%] whitespace-pre-line';
+      bubble.textContent = text;
+      aiMessages.appendChild(bubble);
+      aiMessages.scrollTop = aiMessages.scrollHeight;
+    }
+
+    function generateAiReply(rawQuestion) {
+      const q = rawQuestion.toLowerCase();
+
+      if (/شحن|توصيل|محافظ|بيوصل|امتى|مدة|طرد|بوليص/.test(q)) {
+        return `لمتابعة شحنتك في STAR 🚚:\n• اكتب رقم الطلب (مثل EG-...) أو رقم الموبايل وسنؤكد حالته لك.\n• الشحن داخل القاهرة: ${CAIRO_SHIPPING} ${CURRENCY}\n• الشحن خارج القاهرة: ${OTHER_CITIES_SHIPPING} ${CURRENCY}\n• التوصيل غالباً خلال 2 إلى 4 أيام عمل.`;
+      }
+
+      if (/سعر|أسعار|اسعار|بكام|منتج|موجود|عندكم/.test(q)) {
+        const list = allProducts.length
+          ? allProducts.map((p) => `• ${p.title_ar}: ${p.selling_price_sar} ${CURRENCY}`).join('\n')
+          : 'المنتجات متوفرة في المتجر بأسعار تنافسية.';
+        return `الأسعار الحالية في STAR:\n${list}`;
+      }
+
+      if (/دفع|كاش|فيزا|انستا|إنستا|فودافون|محفظ/.test(q)) {
+        return `طرق الدفع المتاحة:\n1. الدفع عند الاستلام (كاش).\n2. تحويل إنستاباي أو فودافون كاش (نؤكد معك بيانات التحويل هاتفياً بعد تسجيل الطلب).`;
+      }
+
+      if (/ازاي|إزاي|اطلب|أطلب|طلب|طريقة/.test(q)) {
+        return `طريقة الطلب سهلة جداً:\n1. اضغط "أضف للسلة" على المنتج.\n2. انزل لقسم "إتمام الطلب".\n3. اكتب الاسم والموبايل المصري (01...) والمحافظة والعنوان.\n4. اضغط "تأكيد الطلب".`;
+      }
+
+      if (/استرجاع|استبدال|ضمان/.test(q)) {
+        return `نوفر معاينة عند الاستلام، واستبدال/استرجاع في حال وجود أي عيب صناعة خلال 14 يوماً بشرط أن يكون المنتج بحالته الأصلية.`;
+      }
+
+      if (/دروب|مورد|ربح|هامش|تكلفة/.test(q)) {
+        return `في نظام الدروبشيبينغ (STAR):\n• احسب هامش الربح = سعر البيع - (تكلفة المورد + الشحن + الإعلان).\n• بعد وصول الطلب، افتح لوحة الإدارة (admin_5star.html) واضغط "للمورد" لنسخ بيانات الشحن وإرسالها للمورد مباشرة.`;
+      }
+
+      return `شكراً لتواصلك مع متجر STAR! 😊\nممكن توضح سؤالك أكثر؟ (مثلاً: الأسعار، الشحن، طرق الدفع، أو طريقة الطلب).`;
+    }
+
+    function sendAiQuestion(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      appendAiMessage(clean, true);
+      aiInput.value = '';
+      setTimeout(() => {
+        appendAiMessage(generateAiReply(clean), false);
+      }, 280);
+    }
+
+    document.getElementById('aiForm').onsubmit = (e) => {
+      e.preventDefault();
+      sendAiQuestion(aiInput.value);
+    };
+
+    document.querySelectorAll('.aiQuick').forEach((btn) => {
+      btn.onclick = () => sendAiQuestion(btn.textContent);
+    });
+
+    // التحكم في عرض تفاصيل طرق الدفع
+    const PAYMENT_INFO = {
+      vodafone_cash: 'حوّل إجمالي الطلب على رقم فودافون كاش المعتمد لمتجر STAR (010XXXXXXXX — بدّله برقمك الحقيقي)، ثم اكتب الرقم المحوّل منه بالأسفل.',
+      instapay: 'حوّل إجمالي الطلب عبر InstaPay إلى الحساب المعتمد (star@instapay — بدّله بحسابك)، ثم اكتب اسم/رقم المحوّل بالأسفل.',
+      card: 'الدفع بالبطاقة البنكية (Visa / Mastercard / ميزة) متاح عبر رابط دفع آمن سيُرسل لك فور تأكيد الطلب.'
+    };
+    const paymentInfoBox = document.getElementById('paymentInfoBox');
+    const paymentInfoText = document.getElementById('paymentInfoText');
+    const paymentRefEl = document.getElementById('paymentRef');
+
+    document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
+      radio.addEventListener('change', () => {
+        document.querySelectorAll('.pay-option').forEach((lbl) => {
+          lbl.className = 'pay-option cursor-pointer border border-neutral-300 bg-white rounded-xl p-2.5 flex items-center gap-2 text-xs font-semibold text-neutral-700';
+        });
+        const activeLabel = radio.closest('.pay-option');
+        if (activeLabel) {
+          activeLabel.className = 'pay-option cursor-pointer border-2 border-[#1b3a2d] bg-[#f4f7f5] rounded-xl p-2.5 flex items-center gap-2 text-xs font-semibold text-[#1b3a2d]';
+        }
+        if (PAYMENT_INFO[radio.value]) {
+          paymentInfoText.textContent = PAYMENT_INFO[radio.value];
+          paymentInfoBox.classList.remove('hidden');
+          paymentRefEl.classList.toggle('hidden', radio.value === 'card');
+        } else {
+          paymentInfoBox.classList.add('hidden');
+          paymentRefEl.value = '';
+        }
+      });
+    });
 
     document.getElementById('orderForm').onsubmit = async (e) => {
       e.preventDefault();
@@ -351,7 +560,9 @@ GRANT INSERT ON public.order_items TO anon;</pre>
       const customer_phone = document.getElementById('phone').value.trim();
       const city = document.getElementById('city').value.trim();
       const address_details = document.getElementById('address').value.trim();
-      const payment_method = document.getElementById('paymentMethod').value;
+      const payment_method = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'cod';
+      const payment_ref = paymentRefEl.value.trim();
+      const order_notes = payment_ref ? `مرجع الدفع (${payment_method}): ${payment_ref}` : `طريقة الدفع: ${payment_method}`;
 
       if (!/^01[0125]\d{8}$/.test(customer_phone)) {
         statusEl.textContent = 'من فضلك أدخل رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).';
@@ -372,7 +583,7 @@ GRANT INSERT ON public.order_items TO anon;</pre>
         p_customer_phone: customer_phone,
         p_city: city,
         p_address_details: address_details,
-        p_notes: null,
+        p_notes: order_notes,
         p_payment_method: payment_method === 'cod' ? 'cod' : 'card',
         p_items: payloadItems
       });
@@ -387,12 +598,12 @@ GRANT INSERT ON public.order_items TO anon;</pre>
       }
 
       const subtotal = realItems.reduce((sum, i) => sum + Number(i.product.selling_price_sar || 0) * i.qty, 0);
-      const total_sar = subtotal + calcShipping(subtotal);
+      const total_sar = subtotal + calcShipping(subtotal, city);
       const order_number = 'EG-' + Date.now();
 
       const { data: order, error: orderErr } = await supabase
         .from('orders')
-        .insert([{ order_number, customer_name, customer_phone, city, address_details, total_sar, payment_status: 'pending', fulfillment_status: 'new' }])
+        .insert([{ order_number, customer_name, customer_phone, city, address_details, notes: order_notes, total_sar, payment_status: 'pending', fulfillment_status: 'new' }])
         .select()
         .single();
 
@@ -414,6 +625,7 @@ GRANT INSERT ON public.order_items TO anon;</pre>
     };
 
     renderCart();
+    document.getElementById('city')?.addEventListener('input', renderCart);
     loadProducts();
   </script>
 </body>
