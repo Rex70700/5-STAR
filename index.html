@@ -3,630 +3,501 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>STAR — متجر مصر</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Oferly — ترشيحات ومقارنة أفضل العروض</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: #faf9f6;
-      color: #1c2822;
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #f4f6f9;
+      color: #0f172a;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    body.dark-mode {
+      background: #0b1120;
+      color: #f1f5f9;
+    }
+    body.dark-mode .theme-card {
+      background: #131c31 !important;
+      border-color: #26334d !important;
+      color: #f1f5f9 !important;
+    }
+    body.dark-mode .theme-input {
+      background: #0f172a !important;
+      border-color: #334155 !important;
+      color: #f8fafc !important;
+    }
+    body.dark-mode .theme-muted {
+      color: #94a3b8 !important;
+    }
+    body.dark-mode .theme-border {
+      border-color: #1e293b !important;
     }
   </style>
 </head>
-<body class="min-h-screen">
-  <!-- شريط الإعلان العلوي (Announcement Bar) -->
-  <div class="bg-[#1b3a2d] text-[#f5f3ee] text-xs font-medium text-center py-2 px-4">
-    توصيل لجميع محافظات مصر • معاينة عند الاستلام
+<body class="min-h-screen flex flex-col">
+  <!-- الشريط العلوي -->
+  <div class="bg-[#0f172a] text-slate-100 text-xs font-medium text-center py-2 px-4">
+    نختار لك أفضل العروض يومياً • روابط مباشرة للمتاجر الموثوقة (أمازون / نون / جوميا)
   </div>
 
-  <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-[#e8e4dc]">
-    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <a href="#" class="text-xl font-extrabold tracking-tight text-[#1b3a2d]">STAR</a>
-        <a href="vendor.html" class="text-xs font-semibold px-3 py-1.5 rounded-full border border-[#1b3a2d]/20 text-[#1b3a2d] hover:bg-[#f4f7f5] transition">بوابة التجار</a>
-      </div>
-      <button id="openCartBtn" type="button" class="px-4 py-2 rounded-full bg-[#1b3a2d] text-white text-sm font-semibold hover:bg-[#142c22] transition shadow-sm">
-        السلة (<span id="cartCount">0</span>)
-      </button>
-    </div>
-  </header>
-
-  <main class="max-w-5xl mx-auto px-4 py-8 space-y-10 pb-24">
-    <section class="bg-white border border-[#e8e4dc] rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-      <div class="space-y-1.5">
-        <p class="text-xs font-semibold text-[#2d6a4f]">مصر • ج.م (EGP) • توصيل سريع لجميع المحافظات</p>
-        <h1 class="text-2xl sm:text-3xl font-bold text-[#1c2822]">منتجات مختارة بعناية</h1>
-        <p class="text-sm text-[#5c6761]">جودة مضمونة، معاينة قبل الاستلام، ودفع كاش أو فودافون كاش / إنستاباي.</p>
-      </div>
-      <input id="searchInput" type="search" placeholder="ابحث عن منتج..." class="w-full sm:w-64 px-4 py-2.5 rounded-xl border border-[#d9d4c9] bg-[#faf9f6] text-sm focus:outline-none focus:border-[#1b3a2d]" />
-      <select id="vendorFilter" class="w-full sm:w-48 px-3.5 py-2.5 rounded-xl border border-[#d9d4c9] bg-[#faf9f6] text-sm focus:outline-none focus:border-[#1b3a2d]">
-        <option value="">كل التجار</option>
-      </select>
-    </section>
-
-    <div id="rlsBox" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2 text-sm">
-      <div class="font-bold text-amber-950">مطلوب فتح صلاحيات القراءة في Supabase (42501) — تم عرض منتجات معاينة مؤقتاً</div>
-      <pre id="sqlCode" class="bg-neutral-900 text-neutral-100 p-3 rounded-xl text-xs overflow-x-auto" dir="ltr">GRANT USAGE ON SCHEMA public TO anon;
-GRANT SELECT ON public.products TO anon;
-GRANT INSERT, SELECT ON public.orders TO anon;
-GRANT INSERT ON public.order_items TO anon;</pre>
-      <button id="copySqlBtn" type="button" class="px-3 py-1.5 rounded-lg bg-neutral-900 text-white text-xs font-semibold">نسخ SQL</button>
-    </div>
-
-    <section>
-      <div id="products" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <div class="text-sm text-neutral-500">جاري التحميل...</div>
-      </div>
-    </section>
-
-    <section id="checkout" class="bg-white border border-neutral-200 rounded-2xl p-6 max-w-xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-lg font-bold text-neutral-900">إتمام الطلب</h2>
-        <span id="orderTotal" class="text-sm font-bold text-neutral-900">0 ج.م</span>
-      </div>
-      <div class="text-xs text-neutral-500 flex flex-wrap gap-x-4 gap-y-1">
-        <span id="orderSummary">السلة فارغة</span>
-        <span id="shippingNote">الشحن: 70 ج.م (خارج القاهرة 100 ج.م)</span>
-      </div>
-
-      <form id="orderForm" class="space-y-3">
-        <input id="name" required placeholder="الاسم الكامل" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-neutral-900" />
-        <input id="phone" required placeholder="رقم الموبايل (01XXXXXXXXX)" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-neutral-900" />
-        <input id="city" required placeholder="المحافظة / المدينة (مثال: القاهرة أو الجيزة أو الإسكندرية)" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-neutral-900" />
-        <input id="address" required placeholder="العنوان بالتفصيل (الشارع، العمارة، الشقة)" class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-neutral-900" />
-        <div class="space-y-2 pt-1">
-          <label class="block text-xs font-bold text-[#1b3a2d]">اختر طريقة الدفع</label>
-          <div class="grid grid-cols-2 gap-2" id="paymentGrid">
-            <label class="pay-option cursor-pointer border-2 border-[#1b3a2d] bg-[#f4f7f5] rounded-xl p-2.5 flex items-center gap-2 text-xs font-semibold text-[#1b3a2d]">
-              <input type="radio" name="paymentMethod" value="cod" checked class="accent-[#1b3a2d]" />
-              <span>الدفع عند الاستلام</span>
-            </label>
-            <label class="pay-option cursor-pointer border border-neutral-300 bg-white rounded-xl p-2.5 flex items-center gap-2 text-xs font-semibold text-neutral-700">
-              <input type="radio" name="paymentMethod" value="vodafone_cash" class="accent-[#1b3a2d]" />
-              <span>فودافون كاش</span>
-            </label>
-            <label class="pay-option cursor-pointer border border-neutral-300 bg-white rounded-xl p-2.5 flex items-center gap-2 text-xs font-semibold text-neutral-700">
-              <input type="radio" name="paymentMethod" value="instapay" class="accent-[#1b3a2d]" />
-              <span>إنستاباي (InstaPay)</span>
-            </label>
-            <label class="pay-option cursor-pointer border border-neutral-300 bg-white rounded-xl p-2.5 flex items-center gap-2 text-xs font-semibold text-neutral-700">
-              <input type="radio" name="paymentMethod" value="card" class="accent-[#1b3a2d]" />
-              <span>بطاقة بنكية / ميزة</span>
-            </label>
-          </div>
-          <!-- تفاصيل التحويل تظهر تلقائياً حسب الطريقة المختارة -->
-          <div id="paymentInfoBox" class="hidden bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 space-y-2">
-            <p id="paymentInfoText" class="leading-relaxed"></p>
-            <input id="paymentRef" type="text" placeholder="رقم المحفظة المحوّل منها / آخر 4 أرقام للتحويل" class="w-full px-3 py-2 rounded-lg border border-amber-300 bg-white text-xs focus:outline-none focus:border-[#1b3a2d]" />
-          </div>
+  <!-- الهيدر -->
+  <header class="theme-card sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white font-extrabold flex items-center justify-center text-sm shadow-sm">OF</span>
+        <div>
+          <a href="#" class="text-lg font-extrabold tracking-tight block leading-none">Oferly</a>
+          <span class="theme-muted text-[10px] text-slate-500 font-medium">دليل التسويق بالعمولة والترشيحات</span>
         </div>
-        <button type="submit" class="w-full py-3 rounded-xl bg-[#1b3a2d] text-white text-sm font-semibold hover:bg-[#142c22] transition">
-          تأكيد الطلب
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="darkModeBtn" type="button" title="تبديل الوضع الليلي" class="px-3 py-2 rounded-full border border-slate-200 text-xs font-bold hover:bg-slate-100 transition">
+          🌙
         </button>
-      </form>
-      <div id="status" class="text-sm text-neutral-700 whitespace-pre-wrap"></div>
-    </section>
-  </main>
-
-  <div id="cartOverlay" class="hidden fixed inset-0 z-40 bg-black/40 flex justify-end">
-    <div class="bg-white w-full max-w-sm h-full p-5 flex flex-col justify-between shadow-2xl">
-      <div class="space-y-4 overflow-y-auto">
-        <div class="flex items-center justify-between border-b border-[#e8e4dc] pb-3">
-          <h3 class="font-bold text-[#1b3a2d] text-lg">سلة التسوق</h3>
-          <button id="closeCartBtn" type="button" class="text-sm text-neutral-500 hover:text-neutral-900">إغلاق ✕</button>
-        </div>
-        <!-- شريط تقدم الشحن المجاني -->
-        <div class="bg-[#f4f7f5] border border-[#dce6df] rounded-xl p-3 space-y-2">
-          <p id="freeShipMsg" class="text-xs font-semibold text-[#1b3a2d] text-center">الشحن: 70 ج.م للقاهرة • 100 ج.م خارج القاهرة</p>
-        </div>
-        <div id="cartItems" class="space-y-2 text-sm text-neutral-600">السلة فارغة</div>
-      </div>
-      <div class="border-t border-[#e8e4dc] pt-4 space-y-2">
-        <div class="flex justify-between text-xs text-neutral-500">
-          <span>الشحن التقديري</span>
-          <span id="cartShipping">0 ج.م</span>
-        </div>
-        <div class="flex justify-between font-bold text-base text-[#1b3a2d]">
-          <span>الإجمالي</span>
-          <span id="cartSubtotal">0 ج.م</span>
-        </div>
-        <a id="goCheckoutLink" href="#checkout" class="block text-center w-full py-3 rounded-xl bg-[#1b3a2d] text-white text-sm font-semibold hover:bg-[#142c22] transition mt-2">
-          إتمام الطلب الآن
+        <button id="openAddDealBtn" type="button" class="px-3.5 py-2 rounded-full bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800 transition shadow-sm">
+          + إضافة عرض
+        </button>
+        <a href="#deals" class="hidden sm:inline-block px-4 py-2 rounded-full bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition shadow-sm">
+          تصفح العروض
         </a>
       </div>
     </div>
-  </div>
+  </header>
 
-  <!-- زر ونافذة المساعد الذكي (AI Auto-Reply) -->
-  <div class="fixed bottom-5 left-5 z-30 flex flex-col items-start gap-2">
-    <!-- فقاعة سحابية فوق زر المساعد -->
-    <button id="aiBubbleBtn" type="button" class="relative bg-white text-[#1b3a2d] border border-[#dce6df] text-xs font-bold px-3.5 py-2 rounded-2xl shadow-md hover:bg-[#f4f7f5] transition">
-      اسأل على طلبك
-      <span class="block w-2.5 h-2.5 bg-white border-r border-b border-[#dce6df] rotate-45 absolute -bottom-1.5 left-6"></span>
-    </button>
-    <button id="aiToggleBtn" type="button" class="flex items-center gap-2 px-4 py-3 rounded-full bg-neutral-900 text-white text-sm font-semibold shadow-lg hover:bg-neutral-800 transition">
-      <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-      أي مساعدة
-    </button>
-  </div>
-
-  <div id="aiPanel" class="hidden fixed bottom-28 left-5 z-40 w-[calc(100vw-2.5rem)] max-w-sm bg-white border border-neutral-200 rounded-2xl shadow-2xl overflow-hidden flex flex-col" style="height: 430px;">
-    <div id="aiMessages" class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-neutral-50 text-sm">
-      <div class="bg-white border border-neutral-200 rounded-2xl rounded-tr-sm px-3.5 py-2.5 text-neutral-800">
-        أهلاً بك في متجر <strong>STAR</strong> 👋<br />
-        اسألني عن <strong>الأسعار</strong>، <strong>المنتجات</strong>، <strong>الشحن</strong>، أو <strong>طرق الدفع</strong> وسأرد عليك فوراً.
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-8">
+    <!-- قسم الواجهة الرئيسية -->
+    <section class="bg-gradient-to-l from-[#0f172a] via-[#1e293b] to-[#115e59] text-white rounded-3xl p-6 sm:p-10 shadow-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+      <div class="space-y-3 max-w-2xl">
+        <span class="inline-block text-[11px] font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/30">
+          تسوق أذكى • وفر وقتك وفلوسك
+        </span>
+        <h1 class="text-2xl sm:text-4xl font-extrabold leading-tight">
+          أفضل المنتجات المرشحة بعناية في مكان واحد
+        </h1>
+        <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+          نراجع التقييمات والأسعار في أشهر المتاجر ونوفر لك الرابط المباشر للشراء بأفضل صفقة — الشحن والضمان يتولاه المتجر الرسمي مباشرة.
+        </p>
       </div>
+      <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl p-4 sm:p-5 w-full lg:w-72 space-y-2.5 text-xs">
+        <div class="font-bold text-sm text-emerald-200">كيف يعمل الموقع؟</div>
+        <div class="flex items-start gap-2">
+          <span class="w-5 h-5 rounded-full bg-emerald-400 text-slate-950 font-bold flex items-center justify-center shrink-0">1</span>
+          <span>اختر المنتج الذي تبحث عنه وقارن السعر والتقييم.</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="w-5 h-5 rounded-full bg-emerald-400 text-slate-950 font-bold flex items-center justify-center shrink-0">2</span>
+          <span>اضغط «اذهب للعرض» للانتقال للمتجر الرسمي.</span>
+        </div>
+        <div class="flex items-start gap-2">
+          <span class="w-5 h-5 rounded-full bg-emerald-400 text-slate-950 font-bold flex items-center justify-center shrink-0">3</span>
+          <span>أتمم الشراء بالطريقة التي تناسبك مع ضمان المتجر.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- البحث والفلترة -->
+    <section id="deals" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="ابحث عن منتج، ماركة، أو كلمة مفتاحية..."
+          class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white transition"
+        />
+        <select
+          id="storeFilter"
+          class="w-full sm:w-48 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white transition"
+        >
+          <option value="">كل المتاجر</option>
+          <option value="أمازون مصر">أمازون مصر</option>
+          <option value="نون">نون</option>
+          <option value="جوميا">جوميا</option>
+        </select>
+        <select
+          id="sortSelect"
+          class="w-full sm:w-44 px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm focus:outline-none focus:border-emerald-600 focus:bg-white transition"
+        >
+          <option value="featured">الأكثر ترشيحاً</option>
+          <option value="price-asc">السعر: من الأقل</option>
+          <option value="price-desc">السعر: من الأعلى</option>
+          <option value="rating">الأعلى تقييماً</option>
+        </select>
+      </div>
+
+      <!-- أزرار التصنيفات -->
+      <div id="categoryChips" class="flex gap-2 overflow-x-auto pb-1">
+        <button data-cat="الكل" class="cat-chip whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold bg-slate-900 text-white shadow-sm transition">الكل</button>
+        <button data-cat="إلكترونيات" class="cat-chip whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">إلكترونيات</button>
+        <button data-cat="عطور وعناية" class="cat-chip whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">عطور وعناية</button>
+        <button data-cat="ساعات وإكسسوارات" class="cat-chip whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">ساعات وإكسسوارات</button>
+        <button data-cat="المنزل والمطبخ" class="cat-chip whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">المنزل والمطبخ</button>
+      </div>
+    </section>
+
+    <!-- شبكة العروض -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between text-xs text-slate-500">
+        <span id="resultsCount">جاري عرض العروض...</span>
+        <span class="hidden sm:inline">تنويه: قد نحصل على عمولة بسيطة عند الشراء عبر الروابط دون أي زيادة في السعر عليك.</span>
+      </div>
+      <div id="dealsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- إشعار منبثق لطيف عند نسخ الرابط -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg">
+      تم نسخ رابط العرض بنجاح
     </div>
-    <div class="px-3 py-2 bg-white border-t border-neutral-100 flex gap-1.5 overflow-x-auto">
-      <button type="button" class="aiQuick whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700">الأسعار؟</button>
-      <button type="button" class="aiQuick whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700">الشحن بكام؟</button>
-      <button type="button" class="aiQuick whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700">طرق الدفع؟</button>
-      <button type="button" class="aiQuick whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-700">إزاي أطلب؟</button>
+  </main>
+
+  <!-- نافذة إضافة عرض جديد (Affiliate Deal Modal) -->
+  <div id="addDealModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="theme-card bg-white border border-slate-200 rounded-3xl w-full max-w-lg p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold">إضافة عرض عمولة جديد</h3>
+        <button id="closeAddDealBtn" type="button" class="text-sm text-slate-400 hover:text-slate-700 font-bold">✕</button>
+      </div>
+      <form id="addDealForm" class="space-y-3 text-sm">
+        <input id="dTitle" required placeholder="اسم المنتج" class="theme-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 focus:outline-none focus:border-emerald-600" />
+        <div class="grid grid-cols-2 gap-3">
+          <select id="dCategory" class="theme-input px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+            <option value="إلكترونيات">إلكترونيات</option>
+            <option value="عطور وعناية">عطور وعناية</option>
+            <option value="ساعات وإكسسوارات">ساعات وإكسسوارات</option>
+            <option value="المنزل والمطبخ">المنزل والمطبخ</option>
+          </select>
+          <select id="dStore" class="theme-input px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50">
+            <option value="أمازون مصر">أمازون مصر</option>
+            <option value="نون">نون</option>
+            <option value="جوميا">جوميا</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <input id="dPrice" type="number" min="1" required placeholder="السعر الحالي (ج.م)" class="theme-input px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+          <input id="dOldPrice" type="number" min="1" placeholder="السعر قبل الخصم (اختياري)" class="theme-input px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" />
+        </div>
+        <input id="dUrl" type="url" required placeholder="رابط العمولة الخاص بك (https://...)" class="theme-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" dir="ltr" />
+        <input id="dImage" type="url" placeholder="رابط صورة المنتج (اختياري)" class="theme-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50" dir="ltr" />
+        <textarea id="dSummary" rows="2" placeholder="وصف مختصر يوضح مميزات المنتج..." class="theme-input w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50"></textarea>
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition">
+            حفظ وعرض الآن
+          </button>
+          <button id="cancelAddDealBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold hover:bg-slate-50">
+            إلغاء
+          </button>
+        </div>
+      </form>
     </div>
-    <form id="aiForm" class="p-2.5 bg-white border-t border-neutral-200 flex gap-2">
-      <input id="aiInput" type="text" placeholder="اكتب سؤالك هنا..." class="flex-1 px-3 py-2 rounded-xl border border-neutral-300 text-sm focus:outline-none focus:border-neutral-900" />
-      <button type="submit" class="px-4 py-2 rounded-xl bg-neutral-900 text-white text-xs font-semibold hover:bg-neutral-800">إرسال</button>
-    </form>
   </div>
 
-  <script type="module">
-    let createClient;
-    try {
-      ({ createClient } = await import('https://esm.sh/@supabase/supabase-js@2'));
-    } catch {
-      ({ createClient } = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm'));
-    }
+  <footer class="theme-card bg-white border-t border-slate-200 py-6 px-4 text-center text-xs text-slate-500 space-y-1">
+    <div class="font-bold">Oferly — منصة ترشيحات وتسويق بالعمولة</div>
+    <div>جميع الأسعار تقريبية وقد تتغير في المتجر الرسمي.</div>
+  </footer>
 
-    const SUPABASE_URL = 'https://iurpkijsbooqpivgemmf.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1cnBraWpzYm9vcXBpdmdlbW1mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NDA5NTksImV4cCI6MjExNDExNjk1OX0.2XSiiwkq98h3DqGMmY8LGGV06ccref-CkpE6foxBSDI';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-    const CART_KEY = 'five_star_cart_eg_v1';
-    const CURRENCY = 'ج.م';
-    const CAIRO_SHIPPING = 70;
-    const OTHER_CITIES_SHIPPING = 100;
-
-    const productsEl = document.getElementById('products');
-    const searchEl = document.getElementById('searchInput');
-    const vendorFilterEl = document.getElementById('vendorFilter');
-    const rlsBoxEl = document.getElementById('rlsBox');
-    const statusEl = document.getElementById('status');
-
-    const esc = (s = '') => String(s).replace(/[&<>"']/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-
-    function renderProductArtwork(container, title = 'STAR', theme = 'headset') {
-      const safeTitle = esc(String(title || 'STAR').slice(0, 24));
-      const palettes = {
-        headset: { bg: 'from-slate-950 via-slate-900 to-sky-950', accent: '#38bdf8', badge: 'AUDIO' },
-        perfume: { bg: 'from-stone-950 via-amber-950 to-stone-900', accent: '#fbbf24', badge: 'OUD' },
-        watch:   { bg: 'from-zinc-950 via-neutral-900 to-violet-950', accent: '#a78bfa', badge: 'STYLE' }
-      };
-      const p = palettes[theme] || palettes.headset;
-
-      const iconSvg = theme === 'perfume'
-        ? `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow" fill="none">
-             <rect x="46" y="16" width="28" height="14" rx="4" fill="${p.accent}"/>
-             <rect x="34" y="30" width="52" height="72" rx="14" fill="rgba(255,255,255,0.14)" stroke="${p.accent}" stroke-width="3"/>
-             <rect x="42" y="54" width="36" height="28" rx="6" fill="${p.accent}" fill-opacity="0.28"/>
-           </svg>`
-        : theme === 'watch'
-        ? `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow" fill="none">
-             <rect x="48" y="10" width="24" height="100" rx="8" fill="rgba(255,255,255,0.15)"/>
-             <circle cx="60" cy="60" r="30" fill="#09090b" stroke="${p.accent}" stroke-width="5"/>
-             <path d="M60 44v16l10 8" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
-           </svg>`
-        : `<svg viewBox="0 0 120 120" class="w-24 h-24 drop-shadow" fill="none">
-             <path d="M26 68V56a34 34 0 0 1 68 0v12" stroke="${p.accent}" stroke-width="6" stroke-linecap="round"/>
-             <rect x="18" y="62" width="18" height="34" rx="8" fill="${p.accent}"/>
-             <rect x="84" y="62" width="18" height="34" rx="8" fill="${p.accent}"/>
-           </svg>`;
-
-      container.innerHTML = `
-        <div class="w-full h-full bg-gradient-to-br ${p.bg} relative flex flex-col items-center justify-center p-4 select-none">
-          <span class="absolute top-3 right-3 text-[10px] font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-white/15 text-white border border-white/15">${p.badge}</span>
-          ${iconSvg}
-          <span class="mt-2 text-xs font-semibold text-white/90 truncate max-w-full">${safeTitle}</span>
-        </div>
-      `;
-    }
-
-    const DEMO_PRODUCTS = [
+  <script>
+    // =========================================================
+    // بيانات العروض (استبدل affiliateUrl بروابط العمولة الخاصة بك)
+    // =========================================================
+    const AFFILIATE_DEALS = [
       {
-        id: 'demo-1',
-        title_ar: 'سماعة لاسلكية برو',
-        description_ar: 'عزل ضوضاء وصوت نقي مع بطارية تدوم طويلاً.',
-        selling_price_sar: 950,
-        vendor_name: 'Cairo Audio',
-        commission_rate: 15,
-        image_url: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80',
-        _theme: 'headset',
-        _demo: true
+        id: 'aff-1',
+        title: 'سماعة لاسلكية بعزل الضوضاء',
+        category: 'إلكترونيات',
+        store: 'أمازون مصر',
+        price: 949,
+        oldPrice: 1299,
+        rating: 4.8,
+        reviews: 340,
+        badge: 'الأكثر مبيعاً',
+        summary: 'صوت نقي جداً مع بطارية تدوم حتى 30 ساعة وشحن سريع، مناسبة للمكالمات والعمل.',
+        image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80',
+        affiliateUrl: 'https://www.amazon.eg/?tag=YOUR_AFFILIATE_ID'
       },
       {
-        id: 'demo-2',
-        title_ar: 'عطر عود ملكي 100 مل',
-        description_ar: 'ثبات عالي مناسب للمناسبات والاستخدام اليومي.',
-        selling_price_sar: 1200,
-        vendor_name: 'Nile Scents',
-        commission_rate: 20,
-        image_url: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=80',
-        _theme: 'perfume',
-        _demo: true
+        id: 'aff-2',
+        title: 'ساعة ذكية مقاومة للماء',
+        category: 'ساعات وإكسسوارات',
+        store: 'نون',
+        price: 820,
+        oldPrice: 1100,
+        rating: 4.6,
+        reviews: 215,
+        badge: 'خصم قوي',
+        summary: 'شاشة AMOLED واضحة، متابعة نبضات القلب والتمارين مع إشعارات المكالمات والواتساب.',
+        image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80',
+        affiliateUrl: 'https://www.noon.com/egypt-ar/?utm_source=YOUR_AFFILIATE_ID'
       },
       {
-        id: 'demo-3',
-        title_ar: 'ساعة ذكية كلاسيك',
-        description_ar: 'شاشة واضحة ومقاومة للماء للاستخدام اليومي.',
-        selling_price_sar: 850,
-        vendor_name: 'Giza Tech',
-        commission_rate: 12,
-        image_url: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80',
-        _theme: 'watch',
-        _demo: true
+        id: 'aff-3',
+        title: 'عطر عود فاخر 100 مل',
+        category: 'عطور وعناية',
+        store: 'جوميا',
+        price: 690,
+        oldPrice: 890,
+        rating: 4.7,
+        reviews: 128,
+        badge: 'ترشيح Oferly',
+        summary: 'رائحة شرقية ثابتة تناسب المناسبات والاستخدام اليومي بسعر اقتصادي ممتاز.',
+        image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=80',
+        affiliateUrl: 'https://www.jumia.com.eg/?utm_source=YOUR_AFFILIATE_ID'
+      },
+      {
+        id: 'aff-4',
+        title: 'مصباح مكتب LED قابل للتعديل',
+        category: 'المنزل والمطبخ',
+        store: 'أمازون مصر',
+        price: 499,
+        oldPrice: 650,
+        rating: 4.5,
+        reviews: 94,
+        badge: 'قيمة مقابل سعر',
+        summary: '3 درجات إضاءة مريحة للعين وموفر للطاقة، مثالي للدراسة والعمل من المنزل.',
+        image: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=900&q=80',
+        affiliateUrl: 'https://www.amazon.eg/?tag=YOUR_AFFILIATE_ID'
+      },
+      {
+        id: 'aff-5',
+        title: 'ماكينة قهوة محمولة للسفر والمكتب',
+        category: 'المنزل والمطبخ',
+        store: 'نون',
+        price: 1150,
+        oldPrice: 1450,
+        rating: 4.9,
+        reviews: 176,
+        badge: 'الأعلى تقييماً',
+        summary: 'تحضير سريع للإسبريسو في أي مكان بدون تعقيد، سهلة التنظيف ومثالية لمحبي القهوة.',
+        image: 'https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=900&q=80',
+        affiliateUrl: 'https://www.noon.com/egypt-ar/?utm_source=YOUR_AFFILIATE_ID'
+      },
+      {
+        id: 'aff-6',
+        title: 'حقيبة ظهر لابتوب ضد الماء',
+        category: 'ساعات وإكسسوارات',
+        store: 'جوميا',
+        price: 580,
+        oldPrice: 780,
+        rating: 4.6,
+        reviews: 263,
+        badge: 'عرض اليوم',
+        summary: 'تصميم أنيق وخفيف مع منفذ USB للشحن وحماية مبطنة للابتوب حتى 15.6 بوصة.',
+        image: 'https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=900&q=80',
+        affiliateUrl: 'https://www.jumia.com.eg/?utm_source=YOUR_AFFILIATE_ID'
       }
     ];
 
-    let allProducts = [];
-    let cart = [];
+    let activeCategory = 'الكل';
+    const CUSTOM_DEALS_KEY = 'oferly_custom_deals_v1';
+    const DARK_MODE_KEY = 'oferly_dark_mode_v1';
 
     try {
-      const saved = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
-      if (Array.isArray(saved)) cart = saved;
+      const savedDeals = JSON.parse(localStorage.getItem(CUSTOM_DEALS_KEY) || '[]');
+      if (Array.isArray(savedDeals) && savedDeals.length) {
+        AFFILIATE_DEALS.unshift(...savedDeals);
+      }
     } catch {}
 
-    const saveCart = () => {
-      try { localStorage.setItem(CART_KEY, JSON.stringify(cart)); } catch {}
+    const dealsGrid = document.getElementById('dealsGrid');
+    const resultsCount = document.getElementById('resultsCount');
+    const searchInput = document.getElementById('searchInput');
+    const storeFilter = document.getElementById('storeFilter');
+    const sortSelect = document.getElementById('sortSelect');
+    const toast = document.getElementById('toast');
+
+    const formatPrice = (num) => {
+      try {
+        return Number(num || 0).toLocaleString('en-US');
+      } catch {
+        return String(num || 0);
+      }
     };
 
-    const getCityInput = () => (document.getElementById('city')?.value || '').trim().toLowerCase();
-    const isCairoZone = (cityText = '') => /قاهرة|cairo|جيزة|جيزه|giza/.test(cityText.toLowerCase());
-    const getBaseShipping = (cityText = getCityInput()) => (isCairoZone(cityText) ? CAIRO_SHIPPING : OTHER_CITIES_SHIPPING);
-    const calcShipping = (subtotal, cityText = getCityInput()) => (subtotal <= 0 ? 0 : getBaseShipping(cityText));
-
-    function renderCart() {
-      saveCart();
-      const count = cart.reduce((n, i) => n + i.qty, 0);
-      const subtotal = cart.reduce((sum, i) => sum + Number(i.product.selling_price_sar || 0) * i.qty, 0);
-      const cityText = getCityInput();
-      const shipping = calcShipping(subtotal, cityText);
-      const total = subtotal + shipping;
-
-      document.getElementById('cartCount').textContent = String(count);
-      document.getElementById('cartShipping').textContent = `${shipping.toFixed(0)} ${CURRENCY}`;
-      document.getElementById('cartSubtotal').textContent = `${total.toFixed(0)} ${CURRENCY}`;
-      document.getElementById('orderTotal').textContent = `${total.toFixed(0)} ${CURRENCY}`;
-      document.getElementById('shippingNote').textContent = subtotal === 0
-        ? `الشحن: ${CAIRO_SHIPPING} ${CURRENCY} (خارج القاهرة ${OTHER_CITIES_SHIPPING} ${CURRENCY})`
-        : `الشحن: ${shipping.toFixed(0)} ${CURRENCY} (${isCairoZone(cityText) ? 'القاهرة' : 'خارج القاهرة'})`;
-
-      document.getElementById('freeShipMsg').textContent = subtotal === 0
-        ? `الشحن: ${CAIRO_SHIPPING} ${CURRENCY} للقاهرة • ${OTHER_CITIES_SHIPPING} ${CURRENCY} خارج القاهرة`
-        : `الشحن الحالي: ${shipping.toFixed(0)} ${CURRENCY} (${isCairoZone(cityText) ? 'القاهرة/الجيزة' : 'خارج القاهرة'})`;
-
-      const cartItemsEl = document.getElementById('cartItems');
-      if (!cart.length) {
-        cartItemsEl.textContent = 'السلة فارغة';
-        document.getElementById('orderSummary').textContent = 'السلة فارغة';
-        return;
-      }
-
-      document.getElementById('orderSummary').textContent = cart.map((i) => `${i.product.title_ar} × ${i.qty}`).join('، ');
-      cartItemsEl.innerHTML = '';
-      for (const item of cart) {
-        const row = document.createElement('div');
-        row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-xl bg-neutral-50 border border-neutral-200';
-        row.innerHTML = `
-          <div class="truncate">
-            <div class="font-semibold text-neutral-900 truncate">${esc(item.product.title_ar)}</div>
-            <div class="text-xs text-neutral-500">${esc(item.product.selling_price_sar)} ${CURRENCY}</div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" class="dec w-7 h-7 rounded-lg border bg-white font-bold">-</button>
-            <span class="w-5 text-center text-xs font-bold">${item.qty}</span>
-            <button type="button" class="inc w-7 h-7 rounded-lg border bg-white font-bold">+</button>
-          </div>
-        `;
-        row.querySelector('.dec').onclick = () => { item.qty -= 1; cart = cart.filter((x) => x.qty > 0); renderCart(); };
-        row.querySelector('.inc').onclick = () => { item.qty += 1; renderCart(); };
-        cartItemsEl.appendChild(row);
-      }
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2000);
     }
 
-    function renderProducts() {
-      const q = searchEl.value.trim().toLowerCase();
-      const selectedVendor = vendorFilterEl ? vendorFilterEl.value : '';
-      const list = allProducts.filter((p) => {
-        const vendorMatch = !selectedVendor || (p.vendor_name || '') === selectedVendor;
-        const textMatch = !q || `${p.title_ar || ''} ${p.description_ar || ''} ${p.vendor_name || ''}`.toLowerCase().includes(q);
-        return vendorMatch && textMatch;
-      });
-      productsEl.innerHTML = '';
-
-      if (!list.length) {
-        productsEl.innerHTML = '<div class="text-sm text-neutral-500">لا توجد منتجات.</div>';
-        return;
-      }
-
-      list.forEach((p, idx) => {
-        const themes = ['headset', 'perfume', 'watch'];
-        const theme = p._theme || themes[idx % themes.length];
-        const rawUrl = typeof p.image_url === 'string' ? p.image_url.trim() : '';
-
-        const card = document.createElement('article');
-        card.className = 'bg-white border border-neutral-200 rounded-2xl overflow-hidden flex flex-col';
-        card.innerHTML = `
-          <div class="relative w-full h-52 bg-neutral-900 overflow-hidden">
-            <div class="art-box w-full h-full"></div>
-            <img src="${esc(rawUrl)}" alt="${esc(p.title_ar || '')}" loading="lazy" class="hidden w-full h-full object-cover" />
-          </div>
-          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-            <div>
-              <h3 class="font-bold text-neutral-900">${esc(p.title_ar || 'منتج')}</h3>
-              ${p.vendor_name ? `<div class="text-[11px] font-semibold text-[#2d6a4f] mt-0.5">التاجر: ${esc(p.vendor_name)}</div>` : ''}
-              ${p.commission_rate ? `<div class="text-[10px] text-neutral-400 mt-0.5">عمولة المنصة: ${esc(p.commission_rate)}%</div>` : ''}
-              <p class="text-xs text-neutral-500 mt-1 line-clamp-2">${esc(p.description_ar || '')}</p>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-neutral-100">
-              <span class="font-bold text-neutral-900">${esc(p.selling_price_sar ?? 0)} ${CURRENCY}</span>
-              <button type="button" class="add px-3.5 py-2 rounded-xl bg-neutral-900 text-white text-xs font-semibold hover:bg-neutral-800">أضف للسلة</button>
-            </div>
-          </div>
-        `;
-        const artBox = card.querySelector('.art-box');
-        renderProductArtwork(artBox, p.title_ar || 'STAR', theme);
-
-        const imgEl = card.querySelector('img');
-        if (/^https?:\/\//i.test(rawUrl)) {
-          imgEl.onload = () => {
-            artBox.classList.add('hidden');
-            imgEl.classList.remove('hidden');
-          };
-          imgEl.onerror = () => {
-            imgEl.remove();
-            artBox.classList.remove('hidden');
-          };
-        } else {
-          imgEl.remove();
-        }
-
-        card.querySelector('.add').onclick = () => {
-          const found = cart.find((i) => i.product.id === p.id);
-          if (found) found.qty += 1;
-          else cart.push({ product: p, qty: 1 });
-          renderCart();
-        };
-        productsEl.appendChild(card);
-      });
-    }
-
-    async function loadProducts() {
-      const { data, error } = await supabase.from('products').select('*').eq('is_active', true);
-      if (error) {
-        if (error.code === '42501') rlsBoxEl.classList.remove('hidden');
-        statusEl.textContent = 'تنبيه: يتم عرض منتجات معاينة لأن قاعدة البيانات لم ترجع منتجات (' + error.message + ').';
-        allProducts = DEMO_PRODUCTS;
-        populateVendorFilter();
-        renderProducts();
-        return;
-      }
-      if (!data || !data.length) {
-        statusEl.textContent = 'لا توجد منتجات مفعلة في Supabase حالياً — تم عرض منتجات معاينة مؤقتة.';
-        allProducts = DEMO_PRODUCTS;
-      } else {
-        allProducts = data;
-      }
-      populateVendorFilter();
-      renderProducts();
-    }
-
-    function populateVendorFilter() {
-      if (!vendorFilterEl) return;
-      const current = vendorFilterEl.value;
-      const vendors = [...new Set(allProducts.map((p) => (p.vendor_name || '').trim()).filter(Boolean))];
-      vendorFilterEl.innerHTML = '<option value="">كل التجار</option>' + vendors.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
-      if (vendors.includes(current)) vendorFilterEl.value = current;
-    }
-
-    document.getElementById('copySqlBtn').onclick = () => {
+    function copyLink(url) {
       const ta = document.createElement('textarea');
-      ta.value = document.getElementById('sqlCode').textContent;
+      ta.value = url;
       document.body.appendChild(ta);
       ta.select();
-      document.execCommand('copy');
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ رابط العرض بنجاح');
+      } catch {
+        showToast('تعذر النسخ، اضغط "اذهب للعرض" مباشرة');
+      }
       ta.remove();
-      statusEl.textContent = 'تم نسخ SQL.';
-    };
-
-    const overlay = document.getElementById('cartOverlay');
-    document.getElementById('openCartBtn').onclick = () => overlay.classList.remove('hidden');
-    document.getElementById('closeCartBtn').onclick = () => overlay.classList.add('hidden');
-    document.getElementById('goCheckoutLink').onclick = () => overlay.classList.add('hidden');
-    overlay.onclick = (e) => { if (e.target === overlay) overlay.classList.add('hidden'); };
-    searchEl.oninput = renderProducts;
-    if (vendorFilterEl) vendorFilterEl.onchange = renderProducts;
-
-    // =========================================================
-    // AI Auto-Reply Assistant (مدمج وآمن بدون مفاتيح API)
-    // =========================================================
-    const aiPanel = document.getElementById('aiPanel');
-    const aiMessages = document.getElementById('aiMessages');
-    const aiInput = document.getElementById('aiInput');
-
-    document.getElementById('aiToggleBtn').onclick = () => aiPanel.classList.toggle('hidden');
-    document.getElementById('aiBubbleBtn').onclick = () => {
-      aiPanel.classList.remove('hidden');
-      sendAiQuestion('اسأل على طلبك');
-      aiInput.focus();
-    };
-
-    function appendAiMessage(text, fromUser = false) {
-      const bubble = document.createElement('div');
-      bubble.className = fromUser
-        ? 'bg-neutral-900 text-white rounded-2xl rounded-tl-sm px-3.5 py-2 mr-auto max-w-[85%] whitespace-pre-line'
-        : 'bg-white border border-neutral-200 text-neutral-800 rounded-2xl rounded-tr-sm px-3.5 py-2 ml-auto max-w-[90%] whitespace-pre-line';
-      bubble.textContent = text;
-      aiMessages.appendChild(bubble);
-      aiMessages.scrollTop = aiMessages.scrollHeight;
     }
 
-    function generateAiReply(rawQuestion) {
-      const q = rawQuestion.toLowerCase();
-
-      if (/شحن|توصيل|محافظ|بيوصل|امتى|مدة|طرد|بوليص/.test(q)) {
-        return `لمتابعة شحنتك في STAR 🚚:\n• اكتب رقم الطلب (مثل EG-...) أو رقم الموبايل وسنؤكد حالته لك.\n• الشحن داخل القاهرة: ${CAIRO_SHIPPING} ${CURRENCY}\n• الشحن خارج القاهرة: ${OTHER_CITIES_SHIPPING} ${CURRENCY}\n• التوصيل غالباً خلال 2 إلى 4 أيام عمل.`;
-      }
-
-      if (/سعر|أسعار|اسعار|بكام|منتج|موجود|عندكم/.test(q)) {
-        const list = allProducts.length
-          ? allProducts.map((p) => `• ${p.title_ar}: ${p.selling_price_sar} ${CURRENCY}`).join('\n')
-          : 'المنتجات متوفرة في المتجر بأسعار تنافسية.';
-        return `الأسعار الحالية في STAR:\n${list}`;
-      }
-
-      if (/دفع|كاش|فيزا|انستا|إنستا|فودافون|محفظ/.test(q)) {
-        return `طرق الدفع المتاحة:\n1. الدفع عند الاستلام (كاش).\n2. تحويل إنستاباي أو فودافون كاش (نؤكد معك بيانات التحويل هاتفياً بعد تسجيل الطلب).`;
-      }
-
-      if (/ازاي|إزاي|اطلب|أطلب|طلب|طريقة/.test(q)) {
-        return `طريقة الطلب سهلة جداً:\n1. اضغط "أضف للسلة" على المنتج.\n2. انزل لقسم "إتمام الطلب".\n3. اكتب الاسم والموبايل المصري (01...) والمحافظة والعنوان.\n4. اضغط "تأكيد الطلب".`;
-      }
-
-      if (/استرجاع|استبدال|ضمان/.test(q)) {
-        return `نوفر معاينة عند الاستلام، واستبدال/استرجاع في حال وجود أي عيب صناعة خلال 14 يوماً بشرط أن يكون المنتج بحالته الأصلية.`;
-      }
-
-      if (/دروب|مورد|ربح|هامش|تكلفة/.test(q)) {
-        return `في نظام الدروبشيبينغ (STAR):\n• احسب هامش الربح = سعر البيع - (تكلفة المورد + الشحن + الإعلان).\n• بعد وصول الطلب، افتح لوحة الإدارة (admin_5star.html) واضغط "للمورد" لنسخ بيانات الشحن وإرسالها للمورد مباشرة.`;
-      }
-
-      return `شكراً لتواصلك مع متجر STAR! 😊\nممكن توضح سؤالك أكثر؟ (مثلاً: الأسعار، الشحن، طرق الدفع، أو طريقة الطلب).`;
+    function getDiscountPercent(price, oldPrice) {
+      if (!oldPrice || oldPrice <= price) return 0;
+      return Math.round(((oldPrice - price) / oldPrice) * 100);
     }
 
-    function sendAiQuestion(text) {
-      const clean = text.trim();
-      if (!clean) return;
-      appendAiMessage(clean, true);
-      aiInput.value = '';
-      setTimeout(() => {
-        appendAiMessage(generateAiReply(clean), false);
-      }, 280);
+    function renderDeals() {
+      const q = searchInput.value.trim().toLowerCase();
+      const store = storeFilter.value;
+      const sort = sortSelect.value;
+
+      let list = AFFILIATE_DEALS.filter((d) => {
+        const catOk = activeCategory === 'الكل' || d.category === activeCategory;
+        const storeOk = !store || d.store === store;
+        const qOk = !q || `${d.title} ${d.summary} ${d.category} ${d.store}`.toLowerCase().includes(q);
+        return catOk && storeOk && qOk;
+      });
+
+      if (sort === 'price-asc') list.sort((a, b) => a.price - b.price);
+      else if (sort === 'price-desc') list.sort((a, b) => b.price - a.price);
+      else if (sort === 'rating') list.sort((a, b) => b.rating - a.rating);
+
+      resultsCount.textContent = `عرض ${list.length} من أصل ${AFFILIATE_DEALS.length} عروض`;
+      dealsGrid.innerHTML = '';
+
+      if (!list.length) {
+        dealsGrid.innerHTML = '<div class="col-span-full bg-white border border-neutral-200 rounded-2xl p-8 text-center text-sm text-neutral-500">لا توجد عروض مطابقة لبحثك حالياً.</div>';
+        return;
+      }
+
+      list.forEach((deal) => {
+        const discount = getDiscountPercent(deal.price, deal.oldPrice);
+        const card = document.createElement('article');
+        card.className = 'bg-white border border-slate-200 rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-md hover:border-emerald-200 transition';
+        card.innerHTML = `
+          <div class="relative h-52 bg-slate-100 overflow-hidden">
+            <img
+              src="${deal.image}"
+              alt="${deal.title}"
+              loading="lazy"
+              onerror="this.src='https://placehold.co/600x400/0f172a/ffffff?text=Oferly'"
+              class="w-full h-full object-cover"
+            />
+            <span class="absolute top-3 right-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-900/90 text-white shadow-sm">${deal.badge}</span>
+            ${discount > 0 ? `<span class="absolute top-3 left-3 text-[11px] font-bold px-2.5 py-1 rounded-full bg-rose-500 text-white shadow-sm">خصم ${discount}%</span>` : ''}
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-4">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between text-[11px] text-slate-500 font-semibold">
+                <span class="px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-100">${deal.store}</span>
+                <span>⭐ ${deal.rating} (${deal.reviews})</span>
+              </div>
+              <h2 class="font-bold text-base text-slate-900 leading-snug">${deal.title}</h2>
+              <p class="text-xs text-slate-500 leading-relaxed">${deal.summary}</p>
+            </div>
+            <div class="space-y-3 pt-3 border-t border-slate-100">
+              <div class="flex items-baseline gap-2">
+                <span class="text-xl font-extrabold text-slate-900">${formatPrice(deal.price)} ج.م</span>
+                ${deal.oldPrice ? `<span class="text-xs text-slate-400 line-through">${formatPrice(deal.oldPrice)} ج.م</span>` : ''}
+              </div>
+              <div class="flex gap-2">
+                <a
+                  href="${deal.affiliateUrl}"
+                  target="_blank"
+                  rel="noopener sponsored"
+                  class="flex-1 text-center py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition shadow-sm"
+                >
+                  اذهب للعرض ↗
+                </a>
+                <button
+                  type="button"
+                  class="copy-btn px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold hover:bg-slate-100 transition"
+                >
+                  نسخ
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        card.querySelector('.copy-btn').addEventListener('click', () => copyLink(deal.affiliateUrl));
+        dealsGrid.appendChild(card);
+      });
     }
 
-    document.getElementById('aiForm').onsubmit = (e) => {
-      e.preventDefault();
-      sendAiQuestion(aiInput.value);
-    };
-
-    document.querySelectorAll('.aiQuick').forEach((btn) => {
-      btn.onclick = () => sendAiQuestion(btn.textContent);
-    });
-
-    // التحكم في عرض تفاصيل طرق الدفع
-    const PAYMENT_INFO = {
-      vodafone_cash: 'حوّل إجمالي الطلب على رقم فودافون كاش المعتمد لمتجر STAR (010XXXXXXXX — بدّله برقمك الحقيقي)، ثم اكتب الرقم المحوّل منه بالأسفل.',
-      instapay: 'حوّل إجمالي الطلب عبر InstaPay إلى الحساب المعتمد (star@instapay — بدّله بحسابك)، ثم اكتب اسم/رقم المحوّل بالأسفل.',
-      card: 'الدفع بالبطاقة البنكية (Visa / Mastercard / ميزة) متاح عبر رابط دفع آمن سيُرسل لك فور تأكيد الطلب.'
-    };
-    const paymentInfoBox = document.getElementById('paymentInfoBox');
-    const paymentInfoText = document.getElementById('paymentInfoText');
-    const paymentRefEl = document.getElementById('paymentRef');
-
-    document.querySelectorAll('input[name="paymentMethod"]').forEach((radio) => {
-      radio.addEventListener('change', () => {
-        document.querySelectorAll('.pay-option').forEach((lbl) => {
-          lbl.className = 'pay-option cursor-pointer border border-neutral-300 bg-white rounded-xl p-2.5 flex items-center gap-2 text-xs font-semibold text-neutral-700';
+    document.querySelectorAll('.cat-chip').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.cat;
+        document.querySelectorAll('.cat-chip').forEach((b) => {
+          const active = b.dataset.cat === activeCategory;
+          b.className = active
+            ? 'cat-chip whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold bg-slate-900 text-white shadow-sm transition'
+            : 'cat-chip whitespace-nowrap px-4 py-2 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition';
         });
-        const activeLabel = radio.closest('.pay-option');
-        if (activeLabel) {
-          activeLabel.className = 'pay-option cursor-pointer border-2 border-[#1b3a2d] bg-[#f4f7f5] rounded-xl p-2.5 flex items-center gap-2 text-xs font-semibold text-[#1b3a2d]';
-        }
-        if (PAYMENT_INFO[radio.value]) {
-          paymentInfoText.textContent = PAYMENT_INFO[radio.value];
-          paymentInfoBox.classList.remove('hidden');
-          paymentRefEl.classList.toggle('hidden', radio.value === 'card');
-        } else {
-          paymentInfoBox.classList.add('hidden');
-          paymentRefEl.value = '';
-        }
+        renderDeals();
       });
     });
 
-    document.getElementById('orderForm').onsubmit = async (e) => {
+    searchInput.addEventListener('input', renderDeals);
+    storeFilter.addEventListener('change', renderDeals);
+    sortSelect.addEventListener('change', renderDeals);
+
+    // التحكم في الوضع الليلي (Dark Mode)
+    const darkModeBtn = document.getElementById('darkModeBtn');
+    function applyDarkMode(enabled) {
+      document.body.classList.toggle('dark-mode', enabled);
+      darkModeBtn.textContent = enabled ? '☀️' : '🌙';
+      try { localStorage.setItem(DARK_MODE_KEY, enabled ? '1' : '0'); } catch {}
+    }
+    darkModeBtn.addEventListener('click', () => {
+      applyDarkMode(!document.body.classList.contains('dark-mode'));
+    });
+    try {
+      if (localStorage.getItem(DARK_MODE_KEY) === '1') applyDarkMode(true);
+    } catch {}
+
+    // التحكم في نافذة إضافة عرض جديد
+    const addDealModal = document.getElementById('addDealModal');
+    const openAddDealBtn = document.getElementById('openAddDealBtn');
+    const closeAddDealBtn = document.getElementById('closeAddDealBtn');
+    const cancelAddDealBtn = document.getElementById('cancelAddDealBtn');
+    const addDealForm = document.getElementById('addDealForm');
+
+    const closeModal = () => addDealModal.classList.add('hidden');
+    openAddDealBtn.addEventListener('click', () => addDealModal.classList.remove('hidden'));
+    closeAddDealBtn.addEventListener('click', closeModal);
+    cancelAddDealBtn.addEventListener('click', closeModal);
+    addDealModal.addEventListener('click', (e) => { if (e.target === addDealModal) closeModal(); });
+
+    addDealForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (!cart.length) { statusEl.textContent = 'أضف منتجاً للسلة أولاً.'; return; }
+      const newDeal = {
+        id: 'custom-' + Date.now(),
+        title: document.getElementById('dTitle').value.trim(),
+        category: document.getElementById('dCategory').value,
+        store: document.getElementById('dStore').value,
+        price: Number(document.getElementById('dPrice').value || 0),
+        oldPrice: Number(document.getElementById('dOldPrice').value || 0) || null,
+        rating: 5.0,
+        reviews: 1,
+        badge: 'جديد',
+        summary: document.getElementById('dSummary').value.trim() || 'عرض مضاف حديثاً من إدارة Oferly.',
+        image: document.getElementById('dImage').value.trim() || 'https://placehold.co/600x400/0f172a/ffffff?text=Oferly',
+        affiliateUrl: document.getElementById('dUrl').value.trim()
+      };
 
-      const customer_name = document.getElementById('name').value.trim();
-      const customer_phone = document.getElementById('phone').value.trim();
-      const city = document.getElementById('city').value.trim();
-      const address_details = document.getElementById('address').value.trim();
-      const payment_method = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'cod';
-      const payment_ref = paymentRefEl.value.trim();
-      const order_notes = payment_ref ? `مرجع الدفع (${payment_method}): ${payment_ref}` : `طريقة الدفع: ${payment_method}`;
+      AFFILIATE_DEALS.unshift(newDeal);
+      try {
+        const saved = JSON.parse(localStorage.getItem(CUSTOM_DEALS_KEY) || '[]');
+        saved.unshift(newDeal);
+        localStorage.setItem(CUSTOM_DEALS_KEY, JSON.stringify(saved));
+      } catch {}
 
-      if (!/^01[0125]\d{8}$/.test(customer_phone)) {
-        statusEl.textContent = 'من فضلك أدخل رقم موبايل مصري صحيح (11 رقم يبدأ بـ 01).';
-        return;
-      }
+      addDealForm.reset();
+      closeModal();
+      renderDeals();
+      showToast('تم إضافة العرض الجديد بنجاح ✅');
+    });
 
-      statusEl.textContent = 'جاري إرسال الطلب...';
-
-      const realItems = cart.filter((i) => !i.product._demo);
-      if (!realItems.length) {
-        statusEl.textContent = 'هذه منتجات معاينة مؤقتة؛ افتح صلاحيات products في Supabase أولاً ثم أعد التحميل.';
-        return;
-      }
-
-      const payloadItems = realItems.map((i) => ({ product_id: i.product.id, quantity: i.qty }));
-      const rpcRes = await supabase.rpc('create_store_order', {
-        p_customer_name: customer_name,
-        p_customer_phone: customer_phone,
-        p_city: city,
-        p_address_details: address_details,
-        p_notes: order_notes,
-        p_payment_method: payment_method === 'cod' ? 'cod' : 'card',
-        p_items: payloadItems
-      });
-
-      if (!rpcRes.error && rpcRes.data?.length) {
-        const row = rpcRes.data[0];
-        statusEl.textContent = `تم حفظ الطلب ✅ رقم: ${row.order_number} — الإجمالي: ${Number(row.total_sar).toFixed(0)} ${CURRENCY}`;
-        cart = [];
-        renderCart();
-        e.target.reset();
-        return;
-      }
-
-      const subtotal = realItems.reduce((sum, i) => sum + Number(i.product.selling_price_sar || 0) * i.qty, 0);
-      const total_sar = subtotal + calcShipping(subtotal, city);
-      const order_number = 'EG-' + Date.now();
-
-      const { data: order, error: orderErr } = await supabase
-        .from('orders')
-        .insert([{ order_number, customer_name, customer_phone, city, address_details, notes: order_notes, total_sar, payment_status: 'pending', fulfillment_status: 'new' }])
-        .select()
-        .single();
-
-      if (orderErr) {
-        statusEl.textContent = 'خطأ في الطلب: ' + (rpcRes.error?.message || orderErr.message);
-        return;
-      }
-
-      const { error: itemErr } = await supabase
-        .from('order_items')
-        .insert(realItems.map((i) => ({ order_id: order.id, product_id: i.product.id, quantity: i.qty, unit_price_sar: i.product.selling_price_sar })));
-
-      if (itemErr) { statusEl.textContent = 'تم الطلب لكن فشل ربط المنتجات: ' + itemErr.message; return; }
-
-      statusEl.textContent = `تم حفظ الطلب ✅ رقم: ${order.order_number}`;
-      cart = [];
-      renderCart();
-      e.target.reset();
-    };
-
-    renderCart();
-    document.getElementById('city')?.addEventListener('input', renderCart);
-    loadProducts();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', renderDeals);
+    } else {
+      renderDeals();
+    }
   </script>
 </body>
 </html>
